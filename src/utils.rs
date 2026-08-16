@@ -13,3 +13,15 @@ pub mod io_utils {
         String::from(input.trim())
     }
 }
+
+pub mod cipher_utils {
+    use crate::utils::io_utils;
+
+    pub fn ask_encdec()  -> bool {
+        let choice = io_utils::prompt_user("Encode or decode? [E/D]: ");
+        choice == "E" || choice == "e"
+    }
+    pub fn workinprogress() {
+        println!("The selected cipher is in development.")
+    }
+}

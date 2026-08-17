@@ -17,11 +17,11 @@ pub mod io_utils {
 pub mod cipher_utils {
     use crate::utils::io_utils;
 
-    pub fn ask_encdec()  -> bool {
+    pub fn ask_encdec()  -> bool { // Asking if the user wants to encode or decode
         let choice = io_utils::prompt_user("Encode or decode? [E/D]: ");
         choice == "E" || choice == "e"
     }
-    pub fn workinprogress() {
+    pub fn workinprogress() { //Placeholder for cipher entries in development.
         println!("The selected cipher is in development.")
     }
 }

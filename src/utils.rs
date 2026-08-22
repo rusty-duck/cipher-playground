@@ -16,6 +16,7 @@ pub mod io_utils {
 
 pub mod cipher_utils {
     use crate::utils::io_utils;
+    use hex::*;
 
     pub fn ask_encdec()  -> bool { // Asking if the user wants to encode or decode
         let choice = io_utils::prompt_user("Encode or decode? [E/D]: ");
@@ -23,5 +24,19 @@ pub mod cipher_utils {
     }
     pub fn workinprogress() { //Placeholder for cipher entries in development.
         println!("The selected cipher is in development.")
+    }
+
+    pub fn strhextobytes(str: String) -> Result<Vec<[u8; 16]>, Box<dyn std::error::Error>> {
+        #[allow(unused_variables)] //Compiler/linter thingy so the warning doesn't annoy me here
+        let hex_as_string: String = String::from(str.strip_prefix("0x").unwrap_or(&str));
+        let mut decoded: Vec<u8> = decode(&hex_as_string).expect("Invalid hex");
+        let remainder = decoded.len() % 16;
+        if remainder != 0 {
+            decoded.resize(decoded.len() + (16 - remainder), 0x00);
+        }
+        Ok(decoded
+            .chunks_exact(16)
+            .map(|chunk| chunk.try_into().unwrap())
+            .collect())
     }
 }

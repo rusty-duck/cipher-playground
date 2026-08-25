@@ -1,9 +1,41 @@
 use crate::utils::*;
 
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+#[allow(unused_macros)]
+macro_rules! println {
+    () => {
+        $crate::wasm_io::log_line("")
+    };
+    ($($arg:tt)*) => {
+        $crate::wasm_io::log_line(&format!($($arg)*))
+    };
+}
+
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+#[allow(unused_macros)]
+macro_rules! print {
+    ($($arg:tt)*) => {
+        $crate::wasm_io::write(&format!($($arg)*))
+    };
+}
+
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+#[allow(unused_macros)]
+macro_rules! eprintln {
+    () => {
+        $crate::wasm_io::error_line("")
+    };
+    ($($arg:tt)*) => {
+        $crate::wasm_io::error_line(&format!($($arg)*))
+    };
+}
+
 pub mod caesar {
     use std::fmt::Error;
     use crate::utils;
+    use wasm_bindgen::prelude::*;
 
+    #[wasm_bindgen]
     pub fn handle_caesar() {
         let is_enc = utils::cipher_utils::ask_encdec();
         if is_enc {
@@ -22,7 +54,7 @@ pub mod caesar {
         }
     }
 
-    pub fn encode(plaintext: &String, shift: i64) -> Result<String, Box<dyn std::error::Error>> {
+    fn encode(plaintext: &String, shift: i64) -> Result<String, Box<dyn std::error::Error>> {
         let alphabet: [char; 26] = ['a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z'];
         let mut result: String = String::new();
         for c in plaintext.chars() {
@@ -48,6 +80,9 @@ pub mod caesar {
 pub mod vignere {
     use std::{error::Error, string::ParseError};
     use crate::utils;
+    use wasm_bindgen::prelude::*;
+
+    #[wasm_bindgen]
     pub fn handle_vignere() {
         let is_enc = utils::cipher_utils::ask_encdec();
         if is_enc {
@@ -72,7 +107,7 @@ pub mod vignere {
             println!("Result: {result}");
         }
     }
-    pub fn proc_ptext(plaintext: &String, key: &String, invert: bool) -> Result<String, Box<dyn std::error::Error>> {
+    fn proc_ptext(plaintext: &String, key: &String, invert: bool) -> Result<String, Box<dyn std::error::Error>> {
         let alphabet: [char; 26] = ['a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z'];
         let mut result: String = String::new();
         let mut i = 0;
@@ -102,7 +137,9 @@ pub mod vignere {
 
 pub mod atbash {
     use crate::utils;
+    use wasm_bindgen::prelude::*;
 
+    #[wasm_bindgen]
     pub fn handle_atbash() {
         println!("Fun fact: You don't need to pick encode or decode because the Atbash cipher is its own inverse!");
         let plaintxt: String = utils::io_utils::prompt_user("Enter plaintext/ciphertext: ");
@@ -130,6 +167,8 @@ pub mod aes {
     use crate::utils;
     use hex::*;
     use rand::{RngExt, TryRng};
+    use wasm_bindgen::prelude::*;
+
     const RCON: [u8; 11] = [
         0x00, 
         0x01, 0x02, 0x04, 0x08, 0x10,
@@ -170,6 +209,7 @@ pub mod aes {
         decode(hex_as_string).expect("Invalid hex")
     }
 
+    #[wasm_bindgen]
     pub fn handle_aes() {
 		let is_enc: bool = utils::cipher_utils::ask_encdec();
 		let mut input_type: String = utils::io_utils::prompt_user("Select input method of cipher/plaintext\n1: Hex\n2: Text\nEnter choice: ");
@@ -248,7 +288,7 @@ pub mod aes {
 		}
 	}
 
-    pub fn handle_algo(input: Vec<[u8; 16]>, key: Vec<[u8; 16]>, iv: [u8; 16], is_enc: bool) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+    fn handle_algo(input: Vec<[u8; 16]>, key: Vec<[u8; 16]>, iv: [u8; 16], is_enc: bool) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
         let key_single: [u8; 16] = key[0];
         let mut r: Vec<u8> = Vec::new();
         if is_enc {
@@ -259,7 +299,7 @@ pub mod aes {
         Ok(r)
     }
 
-    pub fn encrypt(plaintext: Vec<[u8; 16]>, key: [u8; 16], iv: [u8; 16]) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+    fn encrypt(plaintext: Vec<[u8; 16]>, key: [u8; 16], iv: [u8; 16]) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
         let sbox = gen_sbox(false);
         let roundk = key_sched(&key, &sbox);
 
@@ -284,7 +324,7 @@ pub mod aes {
         Ok(ciphertext.into_iter().flatten().collect())
     }
 
-    pub fn decrypt(ciphertext: Vec<[u8; 16]>, key: [u8; 16], iv: [u8; 16]) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+    fn decrypt(ciphertext: Vec<[u8; 16]>, key: [u8; 16], iv: [u8; 16]) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
         // Key expansion always uses the forward S-box (SubWord), even when decrypting.
         let sbox = gen_sbox(false);
         let inv_sbox = gen_sbox(true);

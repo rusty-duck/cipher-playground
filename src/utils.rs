@@ -1,16 +1,54 @@
 use std::io::{self, Write};
+
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+#[allow(unused_macros)]
+macro_rules! println {
+    () => {
+        $crate::wasm_io::log_line("")
+    };
+    ($($arg:tt)*) => {
+        $crate::wasm_io::log_line(&format!($($arg)*))
+    };
+}
+
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+#[allow(unused_macros)]
+macro_rules! print {
+    ($($arg:tt)*) => {
+        $crate::wasm_io::write(&format!($($arg)*))
+    };
+}
+
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+#[allow(unused_macros)]
+macro_rules! eprintln {
+    () => {
+        $crate::wasm_io::error_line("")
+    };
+    ($($arg:tt)*) => {
+        $crate::wasm_io::error_line(&format!($($arg)*))
+    };
+}
+
 pub mod io_utils {
     use std::io::Write;
 
     pub fn flush_stdout() {
         std::io::stdout().flush().unwrap();
     }
+
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn prompt_user(prompt: impl Into<String>) -> String {
         let mut input = String::new();
         print!("{}", prompt.into().as_str());
         flush_stdout();
         std::io::stdin().read_line(&mut input).expect("IO error");
         String::from(input.trim())
+    }
+
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+    pub fn prompt_user(prompt: impl Into<String>) -> String {
+        crate::wasm_io::prompt_user(&prompt.into())
     }
 }
 
